@@ -1,0 +1,39 @@
+name: Check jobs
+
+on:
+  schedule:
+    - cron: "17 * * * *" # hourly; off the hour because GitHub delays :00 runs most
+  workflow_dispatch:
+
+concurrency:
+  group: check-jobs
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      # The seen-list lives in the Actions cache: each run restores the newest copy and saves a new one.
+      - uses: actions/cache/restore@v4
+        with:
+          path: state
+          key: seen-${{ github.run_id }}
+          restore-keys: seen-
+
+      - run: dotnet run -c Release --project src/JobBot
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: state
+          key: seen-${{ github.run_id }}

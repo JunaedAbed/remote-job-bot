@@ -1,0 +1,6 @@
+{
+  "must_have_any": ["flutter", "dart", ".net", "c#", "asp.net", "dotnet"],
+  "exclude": ["us only", "usa only", "us citizens", "us citizen", "security clearance", "on-site", "onsite", "hybrid"],
+  "location_ok": ["worldwide", "anywhere", "global", "remote", "asia", "apac", "bangladesh", "utc+6"],
+  "min_salary_usd": 30000
+}
